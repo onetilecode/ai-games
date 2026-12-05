@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 游戏集合 · 它们是用什么模型和工具做出来的</title>
+<style>
+  :root{
+    --bg:#0d1117; --card:#161b22; --border:#2a313c; --text:#e6edf3; --muted:#9aa7b4;
+    --accent:#7c6cff; --accent2:#2dd4bf; --warn:#f0b35e;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--text); font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif; padding:32px 16px 64px;}
+  .wrap{max-width:1080px; margin:0 auto;}
+  header{text-align:center; margin-bottom:8px;}
+  h1{font-size:32px; letter-spacing:1px;}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .sub{color:var(--muted); margin-top:10px; font-size:15px; line-height:1.7;}
+  .legend{max-width:760px; margin:18px auto 0; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 18px; font-size:13.5px; color:var(--muted); line-height:1.8; text-align:left;}
+  .legend b{color:var(--text);}
+  .filters{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:26px 0 6px;}
+  .filters .flabel{width:100%; text-align:center; color:var(--muted); font-size:12.5px; margin-top:8px;}
+  .chip{border:1px solid var(--border); background:var(--card); color:var(--text); padding:6px 14px; border-radius:999px; cursor:pointer; font-size:13.5px; transition:.15s;}
+  .chip:hover{border-color:var(--accent);}
+  .chip.on{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .count{text-align:center; color:var(--muted); font-size:13px; margin:14px 0 18px;}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px;}
+  .card{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:10px;}
+  .card:hover{border-color:var(--accent);}
+  .thumb{height:64px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:700; color:rgba(255,255,255,.92); letter-spacing:1px;}
+  .name{font-size:18px; font-weight:700; line-height:1.35;}
+  .name small{display:block; font-size:12.5px; color:var(--muted); font-weight:400; margin-top:2px;}
+  .desc{font-size:14px; line-height:1.65; color:#c9d4e0; flex:1;}
+  .tags{display:flex; flex-direction:column; gap:6px; font-size:13px;}
+  .tagline{display:flex; gap:8px; align-items:baseline;}
+  .tagline .k{flex:0 0 58px; color:var(--muted); font-size:12.5px;}
+  .pill{display:inline-block; padding:2px 9px; border-radius:999px; font-size:12.5px; margin:1px 2px 1px 0; background:#21262d; border:1px solid var(--border);}
+  .pill.model{border-color:#3d348b; background:#241f4e;}
+  .pill.harness{border-color:#0f5257; background:#0d3438;}
+  .pill.unknown{color:var(--warn); border-style:dashed;}
+  .award{font-size:12.5px; color:var(--warn);}
+  .foot{display:flex; justify-content:space-between; align-items:center; margin-top:2px;}
+  .play{background:var(--accent); color:#fff; text-decoration:none; padding:8px 16px; border-radius:9px; font-size:14px; font-weight:600;}
+  .play:hover{opacity:.88;}
+  .src{font-size:11.5px; color:var(--muted);}
+  footer{margin-top:36px; text-align:center; color:var(--muted); font-size:12.5px; line-height:1.8;}
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎮 <span class="grad">AI 游戏集合</span></h1>
+    <p class="sub">高质量 AI 游戏精选 · 每款都标注了背后的 <b>模型</b> 与 <b>Harness</b>（能查到的情况下）<br>全部可在浏览器里直接玩，免费、无需下载</p>
+    <div class="legend">
+      <b>怎么看标签：</b><br>
+      · <b>模型</b>＝生成游戏代码、或在运行时驱动游戏的 AI 模型（如 Claude Sonnet、Llama）<br>
+      · <b>Harness</b>＝把模型变成“程序员”的编程工具 / Agent 框架（如 Cursor、Claude Code、Codex）<br>
+      · 查不到公开信息的标为 <span style="color:var(--warn)">未公开</span>，不瞎编；每张卡片右下角注有信息来源
+    </div>
+  </header>
+
+  <div class="filters" id="catFilters">
+    <button class="chip on" data-cat="all">全部</button>
+    <button class="chip" data-cat="coded">AI 编程生成</button>
+    <button class="chip" data-cat="world">世界模型生成</button>
+    <button class="chip" data-cat="runtime">运行时 LLM 驱动</button>
+    <div class="flabel">按 Harness 筛选：</div>
+    <button class="chip" data-harness="all">全部工具</button>
+    <button class="chip" data-harness="Cursor">Cursor</button>
+    <button class="chip" data-harness="Claude Code">Claude Code</button>
+    <button class="chip" data-harness="Codex">Codex</button>
+  </div>
+  <p class="count" id="count"></p>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    数据整理于 2026-12-02，来源为创作者自述、比赛官方页面与媒体报道；个别游戏的工具链为社区整理，卡片上已注明。<br>
+    「Vibe Jam」为 Pieter Levels 主办的 AI 游戏比赛，要求参赛作品 90% 以上代码由 AI 编写。
+  </footer>
+</div>
+
+<script>
+const GAMES = [
+  {
+    name:"巨人杀手：洪荒暗潮", en:"kristina 自制 · opengame 生成",
+    desc:"后羿传人自动射箭走位割草，小妖、饿鬼、灯笼怪、夜叉一波波涌来；升级三选一神仙祝福，9 种可叠加，4 分 30 秒夸父 Boss 入场，撑满 5 分钟结算。",
+    cat:"coded", model:["Muse Spark"], harness:["opengame"],
+    extra:"引擎 HTML5 Canvas 2D · AI 生成暗黑国风精灵图 · 5 分钟一局 · 手机触屏摇杆",
+    award:"⭐ 小晴自制 · 第一款 opengame 生成的游戏（2026.12）",
+    url:"https://honghuang-v3.surge.sh/", src:"来源：kristina 自制 / opengame 生成", hue:0
+  },
+  {
+    name:"Fly（Flight Simulator）", en:"fly.pieter.com · Pieter Levels",
+    desc:"多人在线飞行模拟，开创了整个 vibe coding 游戏浪潮。作者零游戏开发经验，3 小时做出原型，17 天做到百万美元年化收入。",
+    cat:"coded", model:["Claude 3.7 Sonnet","Grok 3（后端）","GPT-4（调试）"], harness:["Cursor"],
+    extra:"引擎 Three.js · 约 90% 代码由 AI 生成", award:"🏆 vibe-coded 游戏的起点（2025.02）",
+    url:"https://fly.pieter.com", src:"来源：Indie Hackers / 作者自述", hue:210
+  },
+  {
+    name:"The Great Taxi Assignment", en:"Tomáš Bencko",
+    desc:"GTA 风的出租车模拟：在霓虹 80 年代城市里接单、飙车、准时送达。60 小时建成，游戏内字幕罕见地写明了完整 AI 工具链。",
+    cat:"coded", model:["Claude Sonnet 3.7","GPT-4o（2D 美术）","Suno（音乐）","ElevenLabs（音效）"], harness:["Cursor"],
+    extra:"引擎 Three.js · 99% 代码 AI 生成", award:"🏆 Vibe Jam 2025 冠军（1,000+ 参赛作品）",
+    url:"https://great-taxi-assignment.netlify.app", src:"来源：游戏内字幕 / Zadely", hue:45
+  },
+  {
+    name:"A Game About Capybaras Delivering Food", en:"Leo (@leocooout)",
+    desc:"水豚骑小电驴在治愈系城市里送外卖，背上的食物摞高了拐弯还会倒。支持多人联机，两周建成。",
+    cat:"coded", model:["Claude（版本未注明）","Tripo AI（3D 资产）","Suno / ElevenLabs（音频）"], harness:["Claude Code"],
+    extra:"引擎 Three.js", award:"🏆 Vibe Jam 2026 冠军 · 奖金 $25,000",
+    url:"https://capybara-vibejam26.leocoout.dev", src:"来源：作者自述 / Zadely", hue:95
+  },
+  {
+    name:"World of ClaudeCraft", en:"Levy Street（新西兰）",
+    desc:"一款完整的大型多人在线 RPG：9 个职业、近 90 个任务、副本、团本和 PvP。可玩基础版只用了一个周末就做出来，开源免费。",
+    cat:"coded", model:["Claude Fable 5"], harness:null,
+    extra:"MIT 开源 · 浏览器 / 桌面 / 手机多端", award:"⭐ GitHub 1,000+ stars · MMORPG.com 报道",
+    url:"https://worldofclaudecraft.com", src:"来源：dev.to / Notebookcheck", hue:265
+  },
+  {
+    name:"Lightkeeper", en:"TheDannos",
+    desc:"守塔人模拟：用一束灯塔光柱为暴风雨夜里的船只照亮安全航线，撑过七个夜晚。全游戏零行手写代码，画面是模型用代码「画」出来的木刻风。",
+    cat:"coded", model:["Claude Opus 5.5（画面）","Claude Sonnet 5.5（逻辑）","Suno（音乐）","ElevenLabs（音效）"], harness:["Claude Code"],
+    extra:"引擎 HTML5 Canvas · 约 4,500 行 JS", award:"🏆 AI Browser Game Jam 5 并列第一（312 件作品）",
+    url:"https://zadely.com/games/lightkeeper/", src:"来源：作者 Jam 披露 / Zadely（经此页进 itch.io 试玩）", hue:200
+  },
+  {
+    name:"WenWare", en:"@underpaid_mom",
+    desc:"穿越版 GeoGuessr：环视 360° 历史场景，猜地点还要猜年份——从公元前 5000 年到今天。上线后播放量破百万。",
+    cat:"coded", model:null, harness:["Codex"],
+    extra:"引擎 Three.js · 模型版本未公开", award:"🥉 Vibe Jam 2026 季军 + 最受欢迎奖",
+    url:"https://wen-ware.com", src:"来源：社区整理 / Zadely", hue:160
+  },
+  {
+    name:"Fanto's Mega-Mart", en:"@e_c_t_o",
+    desc:"在闹鬼超市里推着购物车火箭竞速，按清单抢购，和其他玩家的「幽灵回放」比速度。注意：游戏自己提醒——很吵。",
+    cat:"coded", model:null, harness:["Codex"],
+    extra:"引擎 Three.js · 模型版本未公开", award:"🥈 Vibe Jam 2026 亚军 · 奖金 $10,000",
+    url:"https://zadely.com/games/fantos-mega-mart/", src:"来源：社区整理 / Zadely（经此页进入试玩）", hue:300
+  },
+  {
+    name:"Tiny Skies", en:"Danny Limanseta",
+    desc:"治愈探索小世界：开双翼机、骑魔毯、划小船，在月亮逼近之前点亮五座永恒火盆。作者的第一款多人游戏，做了近四周。",
+    cat:"coded", model:["Suno（音乐）","ElevenLabs（音效）","Tripo3D（模型）"], harness:["Cursor"],
+    extra:"引擎 Three.js · 编程模型未公开", award:"✨ Vibe Jam 2026 最精致奖",
+    url:"https://tinyskies.vercel.app", src:"来源：作者自述 / Zadely", hue:190
+  },
+  {
+    name:"HALDANE-4", en:"Denis Bondare",
+    desc:"ASCII 字符画出来的深海恐怖故事：驾驶无窗潜艇潜入南极冰层之下，只能靠终端和声呐，黑暗里有东西会被光和噪音引来。",
+    cat:"coded", model:null, harness:["Cursor"],
+    extra:"引擎 HTML5 Canvas · 模型未公开", award:"🎖️ Vibe Jam 2026 最原创奖",
+    url:"https://haldane4.denisbondare.com", src:"来源：Zadely / 比赛页面", hue:230
+  },
+  {
+    name:"Vector Tango", en:"Scobel (@scobelverse)",
+    desc:"3D 空中交通管制模拟：给每架飞机画航线、调高度，引导它们降落到对应颜色的跑道，撞一架就结束。",
+    cat:"coded", model:null, harness:null,
+    extra:"引擎 Three.js · 按比赛规则 90%+ 代码由 AI 编写，具体工具未公开", award:"🥉 Vibe Jam 2025 季军",
+    url:"https://vector-tango.com", src:"来源：Zadely / 比赛页面", hue:130
+  },
+  {
+    name:"Oasis", en:"Decart × Etched",
+    desc:"没有游戏引擎的「AI 版 Minecraft」：你看到的每一帧画面都由世界模型实时生成。走开再回头，刚才的建筑可能已经变了样——它更像一个来自未来的概念验证。",
+    cat:"world", model:["Oasis 世界模型（Decart）"], harness:null,
+    extra:"无传统引擎 · 模型即引擎 · 720p / 20fps · 单次约 15 分钟", award:"🌍 首个可玩的开放世界模型（2024.10）",
+    url:"https://oasis.decart.ai", src:"来源：Decart / Wikipedia", hue:110
+  },
+  {
+    name:"Agora-2", en:"Odyssey",
+    desc:"世界模型复刻的《暗黑破坏神 II》式地牢：4 名玩家 + 16 个机器人一起刷怪。没有一行传统游戏逻辑，画面由模型逐帧预测。",
+    cat:"world", model:["Odyssey 世界模型"], harness:null,
+    extra:"无传统引擎 · 免费免注册", award:"⭐ 世界模型实测评分 9/10（Neurohive）",
+    url:"https://agora.odyssey.systems", src:"来源：Neurohive 实测（2026.11）", hue:350
+  },
+  {
+    name:"Infinite Craft", en:"Neal Agarwal（neal.fun）",
+    desc:"从水、火、风、土开始，两两合成出无限新元素——合成结果不是查表，而是大模型现场「想」出来的，再配上 emoji。2024 年现象级小游戏。",
+    cat:"runtime", model:["Llama 2 / Llama 3.1","Mistral（据维基百科）"], harness:null,
+    extra:"运行时由 LLM 生成合成结果 · Together AI 托管 · 代码为作者手写", award:"🌟 2024 年爆款 · 首创者会被记名",
+    url:"https://neal.fun/infinite-craft", src:"来源：Wikipedia / PC Gamer", hue:20
+  }
+];
+
+const grid = document.getElementById('grid');
+const countEl = document.getElementById('count');
+let curCat = 'all', curHarness = 'all';
+
+function pills(list, cls){
+  if(!list) return '<span class="pill unknown">未公开</span>';
+  return list.map(x=>`<span class="pill ${cls}">${x}</span>`).join('');
+}
+function render(){
+  grid.innerHTML = '';
+  let n = 0;
+  GAMES.forEach(g=>{
+    const okCat = curCat==='all' || g.cat===curCat;
+    const okH = curHarness==='all' || (g.harness && g.harness.includes(curHarness));
+    if(!okCat || !okH) return;
+    n++;
+    const d = document.createElement('div');
+    d.className = 'card';
+    d.innerHTML = `
+      <div class="thumb" style="background:linear-gradient(135deg,hsl(${g.hue},65%,42%),hsl(${(g.hue+50)%360},65%,30%))">${g.name.charAt(0)}</div>
+      <div class="name">${g.name}<small>${g.en}</small></div>
+      <div class="desc">${g.desc}</div>
+      <div class="tags">
+        <div class="tagline"><span class="k">模型</span><span>${pills(g.model,'model')}</span></div>
+        <div class="tagline"><span class="k">Harness</span><span>${pills(g.harness,'harness')}</span></div>
+        <div class="tagline"><span class="k">备注</span><span style="color:var(--muted);font-size:12.5px">${g.extra}</span></div>
+      </div>
+      <div class="award">${g.award}</div>
+      <div class="foot"><a class="play" href="${g.url}" target="_blank" rel="noopener">去玩 →</a><span class="src">${g.src}</span></div>`;
+    grid.appendChild(d);
+  });
+  countEl.textContent = `共 ${n} 款`;
+}
+document.querySelectorAll('#catFilters .chip[data-cat]').forEach(c=>{
+  c.onclick = ()=>{ document.querySelectorAll('.chip[data-cat]').forEach(x=>x.classList.remove('on')); c.classList.add('on'); curCat=c.dataset.cat; render(); };
+});
+document.querySelectorAll('#catFilters .chip[data-harness]').forEach(c=>{
+  c.onclick = ()=>{ document.querySelectorAll('.chip[data-harness]').forEach(x=>x.classList.remove('on')); c.classList.add('on'); curHarness=c.dataset.harness; render(); };
+});
+document.querySelector('.chip[data-harness="all"]').classList.add('on');
+render();
+</script>
+</body>
+</html>
