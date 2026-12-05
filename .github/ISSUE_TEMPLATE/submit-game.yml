@@ -1,0 +1,74 @@
+name: 投稿新游戏
+description: 向「AI 游戏集合」投稿一款由 AI 模型生成或驱动的浏览器游戏
+title: "[投稿] "
+labels: ["submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢投稿！请尽量把下面的信息填全，尤其是**模型出处**——集合页的每张卡片都会标注游戏背后的模型与工具，查不到出处的会标为「未公开」。
+        投稿通过审核后会被收录到集合页：https://onetilecode.github.io/ai-games/
+  - type: input
+    id: game_name
+    attributes:
+      label: 游戏名称
+      description: 游戏的正式名称（有英文名可以一并写上）
+      placeholder: 例如：Saltline
+    validations:
+      required: true
+  - type: input
+    id: game_url
+    attributes:
+      label: 游玩链接
+      description: 能在浏览器里直接打开游玩的地址
+      placeholder: https://example.com/game/
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: 所用模型
+      description: 生成游戏代码、或在运行时驱动游戏的 AI 模型（含版本更好）。不知道可留空，将标为「未公开」
+      placeholder: 例如：Claude Sonnet 4.5 / GPT-5.2 / Gemini 3 Pro
+    validations:
+      required: false
+  - type: input
+    id: harness
+    attributes:
+      label: 所用工具（Harness）
+      description: 把模型变成「程序员」的编程工具 / Agent 框架
+      placeholder: 例如：Cursor / Claude Code / Codex
+    validations:
+      required: false
+  - type: input
+    id: release_date
+    attributes:
+      label: 发布时间
+      description: 游戏公开发布的年月，未知可留空
+      placeholder: 例如：2026-03
+    validations:
+      required: false
+  - type: textarea
+    attributes:
+      label: 游戏简介
+      description: 一两句话介绍这款游戏的玩法和亮点
+      placeholder: 例如：一款第一人称解谜游戏，玩家在档案室里搜集文件、连证据破案……
+      rows: 3
+    validations:
+      required: true
+  - type: input
+    id: source_url
+    attributes:
+      label: 模型出处 / 来源链接
+      description: 能证明所用模型的信息来源：作者自述、项目页、比赛页面或媒体报道链接
+      placeholder: https://…
+    validations:
+      required: false
+  - type: input
+    id: contact
+    attributes:
+      label: 提交人联系方式（可选）
+      description: 方便审核时联系你确认信息，如 GitHub 用户名或邮箱
+      placeholder: 例如：@yourname
+    validations:
+      required: false
