@@ -292,6 +292,9 @@ function shotHtml(g){
   return `<div class="shot">${img}<span class="catbadge">${CAT_LABEL[g.cat]||''}</span><span class="datebadge">📅 ${g.date||'未知'}</span></div>`;
 }
 function render(){
+  const filtering = curCat!=='all' || curModel!=='all' || curHarness!=='all';
+  const recSecEl = document.getElementById('recSec');
+  if(recSecEl) recSecEl.style.display = filtering ? 'none' : '';
   const list = GAMES.filter(g=>{
     const okCat = curCat==='all' || g.cat===curCat;
     const okH = curHarness==='all' || (g.harness && g.harness.includes(curHarness));
